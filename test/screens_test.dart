@@ -179,6 +179,19 @@ void main() {
     expect(store.view.item(milk)!.qty, 3);
   });
 
+  testWidgets('a cancelled package is not counted again while it is still there', (t) async {
+    await open(t);
+    await tap(t, find.text('הכנסה'));
+    await scan(t, milk);
+    await tap(t, find.text('ביטול ההכנסה'));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2100)));
+    await scan(t, milk);
+    expect(store.view.item(milk)!.qty, 5);
+    await scan(t, '2');
+    await scan(t, milk); // on purpose, after another product
+    expect(store.view.item(milk)!.qty, 6);
+  });
+
   testWidgets('unknown barcode asks for a name, shop barcode skips the database', (t) async {
     await open(t);
     await tap(t, find.text('הכנסה'));

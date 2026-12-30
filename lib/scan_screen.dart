@@ -41,6 +41,11 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   /// A barcode counts again only after it was out of sight this long.
   static const _gone = Duration(seconds: 2);
 
+  /// After a cancel the package is usually still in front of the camera, and
+  /// counting it again would undo the cancel.
+  static const _goneAfterCancel = Duration(seconds: 6);
+  bool _cancelled = false;
+
   late final ScanCamera _camera = widget.services.camera();
   late final AudioPlayer? _player = widget.services.sounds ? AudioPlayer() : null;
   Store get _store => widget.services.store;
@@ -88,10 +93,11 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 
   Future<void> _onBarcode(String code) async {
     final now = DateTime.now();
-    final still = code == _lastCode && now.difference(_lastSeen) < _gone;
+    final still = code == _lastCode && now.difference(_lastSeen) < (_cancelled ? _goneAfterCancel : _gone);
     if (_busy && !still) return;
     _lastCode = code;
     _lastSeen = now;
+    if (!still) _cancelled = false;
     if (_busy || still || !mounted) return;
     // A package moves out of focus or gets turned to find its date, and then its
     // barcode shows up again. So the product on screen is never counted twice:
@@ -237,6 +243,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     } else {
       _putBack(s, s.qty);
     }
+    _lastCode = s.barcode;
+    _lastSeen = DateTime.now();
+    _cancelled = true;
     setState(() {
       _scan = null;
       _message = widget.incoming ? 'ההכנסה בוטלה.' : 'ההוצאה בוטלה.';
