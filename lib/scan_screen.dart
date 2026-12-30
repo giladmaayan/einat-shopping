@@ -394,7 +394,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       bottom: [cancel],
       children: [
         ...head,
-        if (_again) Text('המוצר הזה כבר נספר. לעוד יחידות לחצו על +', style: text(16, w5, const Color(0xFF7A3D00))),
+        if (_again) Text(item.qty == 0 ? 'המוצר הזה כבר נספר' : 'המוצר הזה כבר נספר. לעוד יחידות לחצו על +', style: text(16, w5, const Color(0xFF7A3D00))),
         const SizedBox(height: 12),
         QtyStepper(label: 'כמה יצאו', value: s.qty, max: s.qty + item.qty, onChanged: _setOut),
         const SizedBox(height: 14),
