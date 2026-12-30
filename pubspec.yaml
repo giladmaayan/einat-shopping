@@ -1,7 +1,7 @@
 name: home_inventory
 description: "Home inventory: scan barcodes in and out, synced with Google Sheets."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.14.4

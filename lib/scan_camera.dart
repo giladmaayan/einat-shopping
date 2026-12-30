@@ -162,7 +162,15 @@ class DeviceCamera extends ScanCamera {
     if (c.value.isStreamingImages) await c.stopImageStream();
     // Otherwise the phone may fire the flash on its own and wash out the print.
     await c.setFlashMode(torch ? FlashMode.torch : FlashMode.off);
-    final path = (await c.takePicture()).path;
+    final String path;
+    try {
+      path = (await c.takePicture().timeout(const Duration(seconds: 15))).path;
+    } on TimeoutException {
+      // The camera never answered. Only opening it again frees it.
+      await stop();
+      start().ignore();
+      rethrow;
+    }
     final today = DateTime.now();
     final read = await _text.processImage(InputImage.fromFilePath(path));
     final date = findExpiry(read.text, today);

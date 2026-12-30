@@ -46,7 +46,10 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (keyFile.exists()) "release" else "debug")
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // R8 removes classes that ML Kit loads by name, and scanning then fails
+            // in release builds only.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
