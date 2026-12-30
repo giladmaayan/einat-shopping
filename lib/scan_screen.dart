@@ -93,18 +93,19 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     _lastCode = code;
     _lastSeen = now;
     if (_busy || still || !mounted) return;
+    // A package moves out of focus or gets turned to find its date, and then its
+    // barcode shows up again. So the product on screen is never counted twice:
+    // more units are added with the buttons.
+    if (_scan?.barcode == code) {
+      HapticFeedback.selectionClick().ignore();
+      return setState(() => _again = true);
+    }
     widget.incoming ? await _in(code) : _out(code);
   }
 
   // ---------- in ----------
 
   Future<void> _in(String code) async {
-    // Turning a package to find its date shows the barcode again, so the product
-    // on screen is never counted twice: more units are added with the buttons.
-    if (_scan?.barcode == code) {
-      HapticFeedback.selectionClick().ignore();
-      return setState(() => _again = true);
-    }
     _beep('in');
     if (_store.view.products[code]?.name.isNotEmpty ?? false) return _add(_Scan(code));
 
@@ -188,7 +189,6 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   // ---------- out ----------
 
   void _out(String code) {
-    final s = _scan;
     final item = _store.view.item(code);
     if (item == null || item.qty == 0) {
       _beep('error');
@@ -198,16 +198,17 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       });
     }
     _beep('out');
-    if (s != null && s.barcode == code) return _setOut(s.qty + 1);
     final next = _Scan(code)..taken.addAll(_store.run({'t': 'take', 'b': code, 'qty': 1}));
     setState(() {
       _scan = next;
       _message = null;
+      _again = false;
     });
   }
 
   void _setOut(int n) {
     final s = _scan!, diff = n - s.qty;
+    _again = false;
     if (diff > 0) {
       final got = _store.run({'t': 'take', 'b': s.barcode, 'qty': diff});
       s.taken.addAll(got);
@@ -384,6 +385,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       bottom: [cancel],
       children: [
         ...head,
+        if (_again) Text('המוצר הזה כבר נספר. לעוד יחידות לחצו על +', style: text(16, w5, const Color(0xFF7A3D00))),
         const SizedBox(height: 12),
         QtyStepper(label: 'כמה יצאו', value: s.qty, max: s.qty + item.qty, onChanged: _setOut),
         const SizedBox(height: 14),

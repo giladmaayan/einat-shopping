@@ -22,7 +22,7 @@ class _Hit {
 /// When a package shows both a production and an expiry date, the later one wins
 /// unless a word such as EXP marks one of them.
 DateTime? findExpiry(String text, DateTime today) {
-  final lines = text.toUpperCase().split('\n');
+  final lines = _fixDigits(text.toUpperCase()).split('\n');
   final hits = <_Hit>[];
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i];
@@ -43,6 +43,14 @@ DateTime? findExpiry(String text, DateTime today) {
   hits.sort((a, b) => a.score != b.score ? b.score - a.score : b.date.compareTo(a.date));
   return hits.first.date;
 }
+
+/// Text recognition mixes up O and 0, and I or L and 1. Put the digits back in
+/// anything shaped like a date. The length stays the same.
+String _fixDigits(String text) => text.replaceAllMapped(
+    RegExp(r'(?<![A-Z0-9])[0-9OIL|]{1,4}(?:[ ]*[./\-][ ]*[0-9OIL|]{1,4}){1,2}(?![A-Z0-9])'),
+    (m) => RegExp(r'\d').allMatches(m[0]!).length < 2
+        ? m[0]!
+        : m[0]!.replaceAll('O', '0').replaceAll(RegExp(r'[IL|]'), '1'));
 
 int _lastMatch(RegExp r, String s) {
   final m = r.allMatches(s);

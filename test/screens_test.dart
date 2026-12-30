@@ -161,6 +161,24 @@ void main() {
     expect(lookups, isEmpty);
   });
 
+  testWidgets('one package held in front of the camera leaves once', (t) async {
+    await open(t);
+    await tap(t, find.text('הוצאה'));
+    await scan(t, '4'); // the last one
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2100)));
+    await scan(t, '4');
+    expect(store.view.item('4')!.qty, 0);
+    expect(find.text('אזל מהמלאי'), findsOneWidget);
+    await scan(t, milk);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2100)));
+    await scan(t, milk);
+    expect(store.view.item(milk)!.qty, 4);
+    expect(find.textContaining('כבר נספר'), findsOneWidget);
+    await scan(t, '2');
+    await scan(t, milk); // a different product was scanned in between
+    expect(store.view.item(milk)!.qty, 3);
+  });
+
   testWidgets('unknown barcode asks for a name, shop barcode skips the database', (t) async {
     await open(t);
     await tap(t, find.text('הכנסה'));
