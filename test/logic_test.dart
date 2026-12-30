@@ -80,6 +80,8 @@ void main() {
   test('name from Open Food Facts', () {
     expect(nameFromResponse({'product': {'product_name_he': 'במבה', 'product_name': 'Bamba', 'brands': 'אסם,Osem'}}), 'במבה, אסם');
     expect(nameFromResponse({'product': {'product_name': 'Nutella', 'brands': 'Nutella'}}), 'Nutella');
+    expect(nameFromResponse({'product': {'product_name': 'במבה', 'product_name_en': 'Bamba'}}), 'במבה');
+    expect(nameFromResponse({'product': {'product_name': 'Biscuits Noisettes', 'product_name_en': 'B-ready', 'brands': 'Ferrero Technical Services Srl'}}), 'B-ready');
     expect(nameFromResponse({'product': {'product_name': ''}}), isNull);
     expect(nameFromResponse({'status': 0}), isNull);
   });
